@@ -56,6 +56,7 @@ class parser():
 
     def statement(self):
         stated = False
+        print(self.curToken.tokenType)
         match(self.curToken.tokenType):
             case "PRINT":
                 self.nextToken()
@@ -82,7 +83,7 @@ class parser():
                 while self.curToken.tokenType != "STOP" and self.curToken.tokenType != "EOF":
                     self.statement() # it would be the function of statement to handle this loop error
                     # print(self.curToken.tokenType) DO
-                    
+                self.emitter.emit(";}")
                 stated = True
 
             case "VAR":
@@ -104,19 +105,24 @@ class parser():
                 else:
                     self.lexer.warn(f"Expected an EQUAL sign")
                     return  
+            case "NUM":
+                self.emitter.emit(self.curToken.value)
 
                 self.nextToken()
+                print("after num text token ", self.curToken.tokenType, self.curToken.value)
                 self.expression()
+                self.nextToken()
                 stated = True
-        self.nl()
-        if stated == False:
-            print("ERROR, NO STATEMENT")
+                
+        if stated != True:
             self.curToken = Token("EOF")
-
+        else: self.nl()
+        
     def comparison(self): # IF ( expression ) [comparator] ( expression )
         self.expression()
         self.nextToken()
         if self.curToken.tokenType == "COMPARISON":
+            print(self.curToken.value)
             self.emitter.emit(f" {self.curToken.value} ")
             self.nextToken()
             self.expression()
@@ -148,6 +154,7 @@ class parser():
 
         # optional unary +/-
         while self.curToken.tokenType == "+" or self.curToken.tokenType == "-":
+            self,emitter.emit("+")
             self.nextToken()
         self.primary()
 
